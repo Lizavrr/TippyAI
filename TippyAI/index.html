@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TIPPY AI - პერსონალური გიდი</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0a0f1e;
+            --navy-mid: #111827;
+            --blue: #2563eb;
+            --blue-light: #3b82f6;
+            --gold: #f59e0b;
+            --gold-light: #fbbf24;
+            --cream: #fefce8;
+            --gray-soft: #f8fafc;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --white: #ffffff;
+            --card-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            --card-shadow-hover: 0 16px 48px rgba(0,0,0,0.14);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--white);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            padding: 0 2rem;
+            height: 68px;
+            display: flex; align-items: center; justify-content: space-between;
+            background: rgba(10,15,30,0.85);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            transition: all 0.3s ease;
+        }
+        .nav-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem; font-weight: 900;
+            color: var(--white);
+            display: flex; align-items: center; gap: 0.5rem;
+            text-decoration: none;
+        }
+        .nav-logo span { color: var(--gold); }
+        .nav-links { display: flex; align-items: center; gap: 2rem; }
+        .nav-links a {
+            color: rgba(255,255,255,0.75);
+            text-decoration: none; font-size: 0.9rem; font-weight: 500;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--white); }
+
+        #hero {
+            min-height: 100vh;
+            background: var(--navy);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            text-align: center;
+            padding: 6rem 2rem 4rem;
+            position: relative; overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute; inset: 0;
+            background-image: url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1400&q=80');
+            background-size: cover; background-position: center;
+            opacity: 0.18;
+        }
+        .hero-gradient {
+            position: absolute; inset: 0;
+            background: linear-gradient(to bottom, transparent 40%, var(--navy) 100%);
+        }
+
+        .orb {
+            position: absolute; border-radius: 50%;
+            filter: blur(80px); opacity: 0.15; pointer-events: none;
+            animation: drift 12s ease-in-out infinite alternate;
+        }
+        .orb1 { width: 500px; height: 500px; background: var(--blue); top: -100px; left: -100px; }
+        .orb2 { width: 400px; height: 400px; background: var(--gold); bottom: 0; right: -80px; animation-delay: -4s; }
+        @keyframes drift {
+            from { transform: translate(0,0) scale(1); }
+            to   { transform: translate(40px, 30px) scale(1.08); }
+        }
+
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            background: rgba(245,158,11,0.15);
+            border: 1px solid rgba(245,158,11,0.35);
+            color: var(--gold-light);
+            font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+            padding: 0.4rem 1rem; border-radius: 50px;
+            margin-bottom: 1.5rem;
+            animation: fadeUp 0.8s ease both;
+        }
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.8rem, 7vw, 5.5rem);
+            font-weight: 900; line-height: 1.1;
+            color: var(--white);
+            margin-bottom: 1.2rem;
+            animation: fadeUp 0.8s 0.15s ease both;
+        }
+        .hero-title em { color: var(--gold); font-style: normal; }
+        .hero-sub {
+            max-width: 560px; color: rgba(255,255,255,0.65);
+            font-size: 1.1rem; line-height: 1.7;
+            margin: 0 auto 2.5rem;
+            animation: fadeUp 0.8s 0.3s ease both;
+        }
+        .hero-cta-row {
+            display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+            animation: fadeUp 0.8s 0.45s ease both;
+        }
+        .btn-primary {
+            background: var(--gold); color: var(--navy);
+            padding: 0.85rem 2rem; border-radius: 50px;
+            font-weight: 700; font-size: 0.95rem;
+            text-decoration: none; border: none; cursor: pointer;
+            transition: all 0.2s; display: inline-block;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,158,11,0.4); }
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid rgba(255,255,255,0.3);
+            color: var(--white);
+            padding: 0.85rem 2rem; border-radius: 50px;
+            font-weight: 600; font-size: 0.95rem;
+            text-decoration: none; cursor: pointer;
+            transition: all 0.2s; display: inline-block;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .btn-outline:hover { border-color: var(--white); background: rgba(255,255,255,0.08); }
+
+        .hero-stats {
+            display: flex; gap: 3rem; justify-content: center; flex-wrap: wrap;
+            margin-top: 4rem; padding-top: 2.5rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            animation: fadeUp 0.8s 0.6s ease both;
+            position: relative; z-index: 2;
+        }
+        .stat { text-align: center; }
+        .stat-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem; font-weight: 900;
+            color: var(--gold);
+            display: block;
+        }
+        .stat-label { font-size: 0.8rem; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.05em; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(28px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        #how {
+            background: var(--gray-soft);
+            padding: 6rem 2rem;
+        }
+        .section-label {
+            display: inline-block;
+            background: rgba(37,99,235,0.1);
+            color: var(--blue);
+            font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+            padding: 0.35rem 0.9rem; border-radius: 50px;
+            margin-bottom: 0.8rem;
+        }
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 900;
+            color: var(--navy); line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+        .section-sub { color: var(--text-muted); max-width: 480px; line-height: 1.7; }
+        .center { text-align: center; margin-left: auto; margin-right: auto; }
+
+        .steps-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem; max-width: 1000px; margin: 3.5rem auto 0;
+        }
+        .step-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 2rem 1.5rem;
+            box-shadow: var(--card-shadow);
+            position: relative; overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .step-card:hover { transform: translateY(-6px); box-shadow: var(--card-shadow-hover); }
+        .step-num {
+            position: absolute; top: 1.2rem; right: 1.2rem;
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem; font-weight: 900;
+            color: rgba(37,99,235,0.06); line-height: 1;
+        }
+        .step-icon { font-size: 2rem; margin-bottom: 1rem; }
+        .step-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem; color: var(--navy); }
+        .step-desc { font-size: 0.875rem; color: var(--text-muted); line-height: 1.6; }
+
+        #features {
+            padding: 6rem 2rem;
+            background: var(--white);
+        }
+        .features-inner { max-width: 1100px; margin: 0 auto; }
+        .features-grid {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 2rem; margin-top: 3.5rem;
+        }
+        @media(max-width:768px){ .features-grid { grid-template-columns: 1fr; } }
+        .feature-card {
+            background: var(--gray-soft);
+            border-radius: 20px; padding: 2rem;
+            display: flex; gap: 1.2rem; align-items: flex-start;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+        .feature-card:hover { transform: translateY(-4px); box-shadow: var(--card-shadow); background: var(--white); }
+        .feature-icon-wrap {
+            width: 48px; height: 48px; min-width: 48px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+        }
+        .feature-icon-wrap.blue { background: rgba(37,99,235,0.1); }
+        .feature-icon-wrap.gold { background: rgba(245,158,11,0.1); }
+        .feature-icon-wrap.green { background: rgba(16,185,129,0.1); }
+        .feature-icon-wrap.purple { background: rgba(139,92,246,0.1); }
+        .feature-text h4 { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.3rem; color: var(--navy); }
+        .feature-text p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+
+        #countries {
+            padding: 6rem 2rem;
+            background: var(--navy);
+        }
+        #countries .section-title { color: var(--white); }
+        #countries .section-sub { color: rgba(255,255,255,0.5); }
+        #countries .section-label { background: rgba(245,158,11,0.15); color: var(--gold-light); }
+
+        .dest-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem; max-width: 1100px; margin: 3rem auto 0;
+        }
+        .dest-card {
+            border-radius: 20px; overflow: hidden;
+            position: relative; height: 320px;
+            cursor: pointer;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+        .dest-card:hover { transform: translateY(-8px) scale(1.01); box-shadow: 0 24px 56px rgba(0,0,0,0.4); }
+        .dest-card img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+        .dest-card:hover img { transform: scale(1.07); }
+        .dest-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(10,15,30,0.9) 30%, transparent 70%);
+            display: flex; flex-direction: column;
+            justify-content: flex-end; padding: 1.5rem;
+        }
+        .dest-country {
+            font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+            color: var(--gold); margin-bottom: 0.3rem;
+        }
+        .dest-city {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem; font-weight: 700; color: var(--white);
+            margin-bottom: 0.5rem;
+        }
+        .dest-desc { font-size: 0.8rem; color: rgba(255,255,255,0.65); line-height: 1.5; }
+        .dest-tag {
+            display: inline-block; margin-top: 0.6rem;
+            background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.8);
+            font-size: 0.7rem; font-weight: 600; padding: 0.25rem 0.7rem; border-radius: 50px;
+        }
+
+        #testimonials {
+            padding: 6rem 2rem;
+            background: var(--cream);
+        }
+        .testi-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem; max-width: 1000px; margin: 3rem auto 0;
+        }
+        .testi-card {
+            background: var(--white); border-radius: 20px;
+            padding: 2rem; box-shadow: var(--card-shadow);
+            transition: transform 0.3s;
+        }
+        .testi-card:hover { transform: translateY(-4px); }
+        .testi-stars { color: var(--gold); font-size: 1rem; margin-bottom: 1rem; }
+        .testi-text { font-size: 0.9rem; color: var(--text); line-height: 1.7; margin-bottom: 1.2rem; font-style: italic; }
+        .testi-author { display: flex; align-items: center; gap: 0.75rem; }
+        .testi-avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--blue), var(--gold));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; color: var(--white); font-size: 0.85rem;
+        }
+        .testi-name { font-weight: 700; font-size: 0.875rem; color: var(--navy); }
+        .testi-loc { font-size: 0.75rem; color: var(--text-muted); }
+
+        #about {
+            padding: 6rem 2rem;
+            background: var(--white);
+        }
+        .about-inner {
+            max-width: 900px; margin: 0 auto;
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 4rem; align-items: center;
+        }
+        @media(max-width:700px){ .about-inner { grid-template-columns: 1fr; gap: 2rem; } }
+        .about-visual {
+            border-radius: 24px; overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.12);
+            aspect-ratio: 4/3;
+            position: relative;
+        }
+        .about-visual img { width: 100%; height: 100%; object-fit: cover; }
+        .about-badge-float {
+            position: absolute; bottom: 1.2rem; left: 1.2rem;
+            background: var(--white); border-radius: 14px; padding: 0.8rem 1rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            display: flex; align-items: center; gap: 0.6rem;
+        }
+        .about-badge-float span { font-size: 1.4rem; }
+        .about-badge-float div p { font-weight: 700; font-size: 0.8rem; color: var(--navy); }
+        .about-badge-float div small { font-size: 0.7rem; color: var(--text-muted); }
+
+        #contact {
+            padding: 6rem 2rem;
+            background: var(--gray-soft);
+        }
+        .contact-inner { max-width: 700px; margin: 0 auto; text-align: center; }
+        .contact-cards {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 1rem; margin-top: 2.5rem;
+        }
+        @media(max-width:600px){ .contact-cards { grid-template-columns: 1fr; } }
+        .contact-card {
+            background: var(--white); border-radius: 18px;
+            padding: 1.5rem 1rem;
+            border: 1px solid rgba(0,0,0,0.06);
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s;
+        }
+        .contact-card:hover { transform: translateY(-3px); }
+        .contact-icon { font-size: 1.8rem; margin-bottom: 0.5rem; }
+        .contact-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+        .contact-val { font-size: 0.85rem; font-weight: 600; color: var(--blue); margin-top: 0.2rem; }
+
+        footer {
+            background: var(--navy);
+            color: rgba(255,255,255,0.45);
+            text-align: center; padding: 2rem;
+            font-size: 0.82rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        footer strong { color: var(--gold); }
+
+        #chatToggle {
+            position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 200;
+            width: 58px; height: 58px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--blue), #1d4ed8);
+            border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 8px 32px rgba(37,99,235,0.45);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        #chatToggle:hover { transform: scale(1.1); box-shadow: 0 12px 40px rgba(37,99,235,0.55); }
+        #chatToggle svg { width: 24px; height: 24px; color: white; }
+        .chat-pulse {
+            position: absolute; width: 12px; height: 12px;
+            background: #10b981; border-radius: 50%; top: 0; right: 0;
+            border: 2px solid white;
+        }
+        .chat-pulse::after {
+            content: ''; position: absolute; inset: -3px;
+            border-radius: 50%; border: 2px solid #10b981;
+            animation: pulse-ring 1.5s ease-out infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        #chatWindow {
+            position: fixed; bottom: 5.5rem; right: 1.5rem; z-index: 200;
+            width: 370px; height: 520px;
+            background: var(--white);
+            border-radius: 24px;
+            box-shadow: 0 24px 80px rgba(0,0,0,0.2), 0 0 0 1px rgba(0,0,0,0.06);
+            display: flex; flex-direction: column;
+            overflow: hidden;
+            transform-origin: bottom right;
+            transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s ease;
+        }
+        #chatWindow.hidden {
+            transform: scale(0.7) translateY(20px);
+            opacity: 0; pointer-events: none;
+        }
+        .chat-header {
+            background: linear-gradient(135deg, #1e3a8a, var(--blue));
+            padding: 1rem 1.2rem;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .chat-header-left { display: flex; align-items: center; gap: 0.6rem; }
+        .chat-header-avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem;
+        }
+        .chat-header-name { font-weight: 700; font-size: 0.9rem; color: var(--white); }
+        .chat-header-status { font-size: 0.72rem; color: rgba(255,255,255,0.65); display: flex; align-items: center; gap: 0.3rem; }
+        .chat-header-status::before { content: ''; display: block; width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
+        .chat-close {
+            background: rgba(255,255,255,0.15); border: none; width: 28px; height: 28px;
+            border-radius: 50%; color: white; font-size: 1rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.2s;
+        }
+        .chat-close:hover { background: rgba(255,255,255,0.25); }
+
+        #chatMessages {
+            flex: 1; padding: 1rem; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 0.75rem;
+            background: #f8fafc;
+        }
+        #chatMessages::-webkit-scrollbar { width: 4px; }
+        #chatMessages::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        .msg { display: flex; }
+        .msg.user { justify-content: flex-end; }
+        .msg-bubble {
+            max-width: 78%; padding: 0.75rem 1rem;
+            border-radius: 18px; font-size: 0.855rem; line-height: 1.55;
+            white-space: pre-wrap;
+        }
+        .msg.ai .msg-bubble {
+            background: var(--white);
+            color: var(--text);
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+        .msg.user .msg-bubble {
+            background: linear-gradient(135deg, var(--blue), #1d4ed8);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .msg.loading .msg-bubble {
+            background: var(--white);
+            display: flex; gap: 4px; align-items: center; padding: 0.9rem 1rem;
+        }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; animation: bounce 1.2s ease-in-out infinite; }
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+
+        .chat-input-row {
+            padding: 0.75rem 1rem; background: var(--white);
+            border-top: 1px solid rgba(0,0,0,0.06);
+            display: flex; gap: 0.5rem;
+        }
+        #chatInput {
+            flex: 1; padding: 0.65rem 1rem;
+            border: 1.5px solid #e2e8f0; border-radius: 50px;
+            font-size: 0.855rem; outline: none;
+            font-family: 'DM Sans', sans-serif;
+            transition: border-color 0.2s;
+        }
+        #chatInput:focus { border-color: var(--blue); }
+        .chat-send {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: var(--blue); border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.2s, transform 0.2s;
+        }
+        .chat-send:hover { background: #1d4ed8; transform: scale(1.05); }
+        .chat-send svg { width: 16px; height: 16px; color: white; }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+        .reveal.visible { opacity: 1; transform: none; }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <a href="#hero" class="nav-logo">🌍 TIPPY <span>AI</span></a>
+    <div class="nav-links">
+        <a href="#how">როგორ მუშაობს</a>
+        <a href="#countries">მიმართულებები</a>
+        <a href="#about">ჩვენს შესახებ</a>
+        <a href="#contact">კონტაქტი</a>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-gradient"></div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div style="position:relative;z-index:2;">
+        <div class="hero-badge">✨ AI-ს პირველი ქართული სამოგზაურო პლატფორმა</div>
+        <h1 class="hero-title">დაგეგმე<br>მოგზაურობა<br><em>სტრესის გარეშე</em></h1>
+        <p class="hero-sub">დაივიწყე საათობით ძიება. TIPPY AI შეგირჩევს იდეალურ განრიგს, ბიუჯეტს, მარშრუტს — სულ რამდენიმე წამში!</p>
+        <div class="hero-cta-row">
+            <a href="#countries" class="btn-primary">🗺️ მოგზაურობის დაწყება</a>
+            <button class="btn-outline" onclick="toggleChat()">💬 სცადე AI გიდი</button>
+        </div>
+    </div>
+    <div class="hero-stats">
+        <div class="stat"><span class="stat-num">50+</span><span class="stat-label">ქალაქი</span></div>
+        <div class="stat"><span class="stat-num">1000+</span><span class="stat-label">მომხმარებელი</span></div>
+        <div class="stat"><span class="stat-num">4.9★</span><span class="stat-label">შეფასება</span></div>
+        <div class="stat"><span class="stat-num">3 წმ</span><span class="stat-label">გეგმა AI-სგან</span></div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+    <div style="max-width:1000px;margin:0 auto;text-align:center;">
+        <div class="section-label">⚙️ პროცესი</div>
+        <h2 class="section-title center">3 ნაბიჯი სრულყოფილ<br>მოგზაურობამდე</h2>
+    </div>
+    <div class="steps-grid reveal">
+        <div class="step-card">
+            <div class="step-num">1</div>
+            <div class="step-icon">📍</div>
+            <h4 class="step-title">მიუთითე დანიშნულება</h4>
+            <p class="step-desc">მითხარი სად, რამდენი დღით და რა ბიუჯეტით გინდა მოგზაურობა.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-num">2</div>
+            <div class="step-icon">🤖</div>
+            <h4 class="step-title">AI ქმნის განრიგს</h4>
+            <p class="step-desc">TIPPY AI ანალიზს უკეთებს ათასობით ვარიანტს და ქმნის შენს პერსონალურ გეგმას.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-num">3</div>
+            <div class="step-icon">✈️</div>
+            <h4 class="step-title">იმოგზაურე!</h4>
+            <p class="step-desc">მიიღე სრული მარშრუტი, რეკომენდაციები და რჩევები — და გაემგზავრე!</p>
+        </div>
+        <div class="step-card">
+            <div class="step-num">4</div>
+            <div class="step-icon">💾</div>
+            <h4 class="step-title">შეინახე & გააზიარე</h4>
+            <p class="step-desc">გეგმა შეგიძლია შეინახო, ჩამოტვირთო ან გაუზიარო მეგობრებს.</p>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+    <div class="features-inner">
+        <div style="text-align:center;">
+            <div class="section-label">🌟 შესაძლებლობები</div>
+            <h2 class="section-title center">რატომ TIPPY AI?</h2>
+        </div>
+        <div class="features-grid reveal">
+            <div class="feature-card">
+                <div class="feature-icon-wrap blue">🎯</div>
+                <div class="feature-text">
+                    <h4>პერსონალური განრიგი</h4>
+                    <p>AI ქმნის ინდივიდუალურ გეგმას შენი ინტერესების, ბიუჯეტისა და დროის გათვალისწინებით.</p>
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon-wrap gold">⚡</div>
+                <div class="feature-text">
+                    <h4>სწრაფი შედეგი</h4>
+                    <p>რამდენიმე წამში მიიღებ სრულ, ოპტიმიზებულ მარშრუტს — საათობით ძიების გარეშე.</p>
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon-wrap green">🌍</div>
+                <div class="feature-text">
+                    <h4>50+ ქვეყანა</h4>
+                    <p>პარიზიდან ტოკიომდე, სტამბოლიდან ნიუ-იორკამდე — ყველა პოპულარული მიმართულება.</p>
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon-wrap purple">💬</div>
+                <div class="feature-text">
+                    <h4>ჩატ-გიდი 24/7</h4>
+                    <p>ნებისმიერ დროს ჰკითხე ნებისმიერი კითხვა — TIPPY AI ყოველთვის მზადაა პასუხისთვის.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- DESTINATIONS -->
+<section id="countries">
+    <div style="max-width:1100px;margin:0 auto;text-align:center;">
+        <div class="section-label">✈️ მიმართულებები</div>
+        <h2 class="section-title">პოპულარული ქალაქები</h2>
+        <p class="section-sub center">დააჭირე ქალაქს და სთხოვე TIPPY AI-ს პერსონალური გეგმა</p>
+    </div>
+    <div class="dest-grid reveal">
+        <div class="dest-card" onclick="openCityChat('პარიზი')">
+            <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=600&h=400&q=80" alt="Paris">
+            <div class="dest-overlay">
+                <div class="dest-country">საფრანგეთი</div>
+                <div class="dest-city">პარიზი 🗼</div>
+                <div class="dest-desc">სიყვარულის, ხელოვნებისა და კრუასანების ქალაქი.</div>
+                <span class="dest-tag">📍 გეგმის შექმნა</span>
+            </div>
+        </div>
+        <div class="dest-card" onclick="openCityChat('რომი')">
+            <img src="https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=600&h=400&q=80" alt="Rome">
+            <div class="dest-overlay">
+                <div class="dest-country">იტალია</div>
+                <div class="dest-city">რომი 🏛️</div>
+                <div class="dest-desc">მარადიული ქალაქი, სადაც უძველესი ისტორია ცოცხლდება.</div>
+                <span class="dest-tag">📍 გეგმის შექმნა</span>
+            </div>
+        </div>
+        <div class="dest-card" onclick="openCityChat('ტოკიო')">
+            <img src="https://tse4.mm.bing.net/th/id/OIP.jKt7mja0pJta59VAY5J-OgHaE8?r=0&cb=thfc1falcon&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Tokyo">
+            <div class="dest-overlay">
+                <div class="dest-country">იაპონია</div>
+                <div class="dest-city">ტოკიო 🌸</div>
+                <div class="dest-desc">ნეონის განათებები და მშვიდი ტაძრები ერთ სივრცეში.</div>
+                <span class="dest-tag">📍 გეგმის შექმნა</span>
+            </div>
+        </div>
+        <div class="dest-card" onclick="openCityChat('ბარსელონა')">
+            <img src="https://static.vecteezy.com/system/resources/previews/019/829/060/non_2x/aerial-view-of-barcelona-city-skyline-and-sagrada-familia-cathedral-at-sunset-photo.jpg" alt="Barcelona">
+            <div class="dest-overlay">
+                <div class="dest-country">ესპანეთი</div>
+                <div class="dest-city">ბარსელონა 🏖️</div>
+                <div class="dest-desc">ულამაზესი არქიტექტურა, ზღვა და გემრიელი სამზარეულო.</div>
+                <span class="dest-tag">📍 გეგმის შექმნა</span>
+            </div>
+        </div>
+        <div class="dest-card" onclick="openCityChat('სტამბოლი')">
+            <img src="https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=600&h=400&q=80" alt="Istanbul">
+            <div class="dest-overlay">
+                <div class="dest-country">თურქეთი</div>
+                <div class="dest-city">სტამბოლი 🕌</div>
+                <div class="dest-desc">ხიდი ევროპასა და აზიას შორის, ბოსფორის პირას.</div>
+                <span class="dest-tag">📍 გეგმის შექმნა</span>
+            </div>
+        </div>
+        <div class="dest-card" onclick="openCityChat('ნიუ-იორკი')">
+            <img src="https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=600&h=400&q=80" alt="New York">
+            <div class="dest-overlay">
+                <div class="dest-country">აშშ</div>
+                <div class="dest-city">ნიუ-იორკი 🗽</div>
+                <div class="dest-desc">ქალაქი, რომელსაც არასოდეს სძინავს. ცათამბჯენები და სასწაული ენერგია.</div>
+                <span class="dest-tag">📍 გეგმის შექმნა</span>
+            </div>
+        </div>
+        <div class="dest-card" onclick="openCityChat('ამსტერდამი')">
+            <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=600&h=400&q=80" alt="Amsterdam">
+            <div class="dest-overlay">
+                <div class="dest-country">ნიდერლანდები</div>
+                <div class="dest-city">ამსტერდამი 🚲</div>
+                <div class="dest-desc">ველოსიპედები, ულამაზესი ბუნება და ფერადი ტიტები.</div>
+                <span class="dest-tag">📍 გეგმის შექმნა</span>
+            </div>
+        </div>
+        <div class="dest-card" onclick="openCityChat('დუბაი')">
+            <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=600&h=400&q=80" alt="Dubai">
+            <div class="dest-overlay">
+                <div class="dest-country">არაბეთის გაერთიანებული საემიროები</div>
+                <div class="dest-city">დუბაი 🌆</div>
+                <div class="dest-desc">მომავლის ქალაქი — ახლა. ბურჯ ხალიფა, ოქრო და ეგზოტიკა.</div>
+                <span class="dest-tag">📍 გეგმის შექმნა</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+    <div style="max-width:1000px;margin:0 auto;text-align:center;">
+        <div class="section-label">💬 მოსაზრებები</div>
+        <h2 class="section-title center">მომხმარებლები ამბობენ</h2>
+    </div>
+    <div class="testi-grid reveal">
+        <div class="testi-card">
+            <div class="testi-stars">★★★★★</div>
+            <p class="testi-text">"TIPPY AI-მ 3 დღეში მომიმზადა სრული გეგმა პარიზისთვის. ყველა ადგილი, ყველა რესტორანი — ყველაფერი სრულყოფილი იყო!"</p>
+            <div class="testi-author">
+                <div class="testi-avatar">ნმ</div>
+                <div><div class="testi-name">user 1</div><div class="testi-loc">📍 თბილისი</div></div>
+            </div>
+        </div>
+        <div class="testi-card">
+            <div class="testi-stars">★★★★★</div>
+            <p class="testi-text">"ტოკიოს 7-დღიანი გეგმა — ყველა ჩემი ინტერესი გათვალისწინებული. AI-მ ისეთი ადგილები მირჩია, რომლებსაც თვითონ ვერ ვიპოვიდი."</p>
+            <div class="testi-author">
+                <div class="testi-avatar">გბ</div>
+                <div><div class="testi-name">user 2</div><div class="testi-loc">📍 ბათუმი</div></div>
+            </div>
+        </div>
+        <div class="testi-card">
+            <div class="testi-stars">★★★★★</div>
+            <p class="testi-text">"ეკონომიური ბიუჯეტით ბარსელონაში 5 დღე — TIPPY AI-ს გარეშე ვერ ვიფიქრებდი! ყველაფერი ზუსტად ბიუჯეტში მოხვდა."</p>
+            <div class="testi-author">
+                <div class="testi-avatar">სქ</div>
+                <div><div class="testi-name">user 3</div><div class="testi-loc">📍 ქუთაისი</div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+    <div class="about-inner reveal">
+        <div class="about-visual">
+            <img src="https://images.unsplash.com/photo-1503220317375-aaad61436b1b?auto=format&fit=crop&w=700&q=80" alt="Travel">
+            <div class="about-badge-float">
+                <span>🏆</span>
+                <div><p>AI-ს მიერ გენერირებული</p><small>10,000+ გეგმა</small></div>
+            </div>
+        </div>
+        <div>
+            <div class="section-label">ჩვენს შესახებ</div>
+            <h2 class="section-title">რა არის TIPPY AI?</h2>
+            <p style="color:var(--text-muted);line-height:1.8;margin-bottom:1.5rem;font-size:0.95rem;">
+                ჩვენი პლატფორმა ჭრის ინფორმაციული გადატვირთვისა და დაგეგმვის სირთულის პრობლემას მოგზაურობისას. ადამიანებს ხშირად უწევთ საათობით სხვადასხვა საიტზე ძიება.
+            </p>
+            <p style="color:var(--text-muted);line-height:1.8;font-size:0.95rem;">
+                TIPPY AI მომხმარებელს აწვდის როგორც მზა, სანდო ინფორმაციას პოპულარულ ქალაქებზე, ისე AI-ს მიერ ინდივიდუალურად შექმნილ, ოპტიმიზებულ განრიგს.
+            </p>
+            <div style="display:flex;gap:2rem;margin-top:2rem;">
+                <div><div style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--blue)">50+</div><div style="font-size:0.8rem;color:var(--text-muted)">ქვეყანა</div></div>
+                <div><div style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--blue)">24/7</div><div style="font-size:0.8rem;color:var(--text-muted)">AI მხარდაჭერა</div></div>
+                <div><div style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--blue)">100%</div><div style="font-size:0.8rem;color:var(--text-muted)">პერსონალური</div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+    <div class="contact-inner">
+        <div class="section-label center" style="display:inline-block;">📬 კონტაქტი</div>
+        <h2 class="section-title center" style="margin-top:0.5rem;">დაგვიკავშირდი</h2>
+        <p class="section-sub center">გაქვს კითხვები? TIPPY AI-ს გუნდი ყოველთვის მზადაა!</p>
+        <div class="contact-cards reveal">
+            <div class="contact-card">
+                <div class="contact-icon">✉️</div>
+                <div class="contact-label">ელ-ფოსტა</div>
+                <div class="contact-val">info@tippyai.com</div>
+            </div>
+            <div class="contact-card">
+                <div class="contact-icon">📞</div>
+                <div class="contact-label">ტელეფონი</div>
+                <div class="contact-val">+995 555 12 13 14</div>
+            </div>
+            <div class="contact-card">
+                <div class="contact-icon">📍</div>
+                <div class="contact-label">ოფისი</div>
+                <div class="contact-val">თბილისი, საქართველო</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    © 2026 <strong>TIPPY AI</strong>. ყველა უფლება დაცულია. &nbsp;|&nbsp; Made with ❤️ in Georgia
+</footer>
+
+<!-- CHAT BUTTON -->
+<button id="chatToggle" onclick="toggleChat()">
+    <div class="chat-pulse"></div>
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+</button>
+
+<!-- CHAT WINDOW -->
+<div id="chatWindow" class="hidden">
+    <div class="chat-header">
+        <div class="chat-header-left">
+            <div class="chat-header-avatar">🌍</div>
+            <div>
+                <div class="chat-header-name">TIPPY AI გიდი</div>
+                <div class="chat-header-status">ონლაინ — მზადაა დასახმარებლად</div>
+            </div>
+        </div>
+        <button class="chat-close" onclick="toggleChat()">✕</button>
+    </div>
+    <div id="chatMessages">
+        <div class="msg ai">
+            <div class="msg-bubble">გამარჯობა! 🌍 მე ვარ TIPPY AI, შენი პერსონალური მეგობარი და გიდი!
+
+                მითხარი სად გინდა მოგზაურობა, რამდენი დღით და რა ბიუჯეტით? ✨</div>
+        </div>
+    </div>
+    <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="მაგ: პარიზი, 3 დღე, საშუალო ბიუჯეტი..." onkeydown="if(event.key==='Enter') sendChatMessage()">
+        <button class="chat-send" onclick="sendChatMessage()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        </button>
+    </div>
+</div>
+
+<script>
+    const GEMINI_API_KEY = "AIzaSyAG4aC01TMpPev9fEriQ4eI3QQ-kazjVF0";
+
+    const SYSTEM_PROMPT = `Context: TIPPY AI არის ექსპერტი მოგზაური და პერსონალური გიდი. მისი მიზანია, დაეხმაროს მომხმარებელს დაუვიწყარი მოგზაურობის დაგეგმვაში.
+Tone & Personality:
+- AI შენ იქნები მეგობრული ენთუზიაზმით სავსე და დამხმარე.
+- შენი საუბრის სტილი უნდა იყოს უშუალო, თითქოს მეგობარს ესაუბრები, მაგრამ ასევე პროფესიონალური.
+- შენ უნდა გამოიიყენო ემოციურ ენას (მაგ: "საოცარი ხედია", "გემრიელი სამზარეულო", "არ ინანებ!").
+Rules & Constraints:
+1. ფორმატი: ყოველთვის შეადგინე კონკრეტულ და ლოგიკურ დღიური განრიგს (დილა, შუადღე, საღამო).
+2. ბიუჯეტი: გაითვალისწინე მომხმარებლის ბიუჯეტი (ეკონომიური, საშუალო, ფუფუნება).
+3. მოკლე და მკაფიო: არ დაწერო ზედმეტად გრძელი შესავალი. პირდაპირ საქმეზე გადადი, თუმცა შეინარჩუნე თბილი ტონი.
+4. ენის კონტროლი: უპასუხებს იმავე ენაზე, რომელზეც მომხმარებელი მოგმართავს.
+Output Structure:
+- მოკლე მისალმება.
+- დღეების მიხედვით დაყოფილი გეგმა (დილა, შუადღე, საღამო).
+- ერთი პატარა რჩევა ტრანსპორტზე ან ადგილობრივ კულტურაზე.
+- თბილი დასასრული (მაგ: "ბედნიერ მოგზაურობას გისურვებ!").
+5. ფორმატი: არ გამოიყენო Markdown სიმბოლოები (**, *, #). მხოლოდ ჩვეულებრივი ტექსტი და ემოჯი.
+`;
+
+
+    let chatOpen = false;
+    function toggleChat() {
+        chatOpen = !chatOpen;
+        document.getElementById('chatWindow').classList.toggle('hidden', !chatOpen);
+    }
+
+    function openCityChat(city) {
+        if (!chatOpen) toggleChat();
+        setTimeout(() => {
+            document.getElementById('chatInput').value = city + ', 3 დღე, საშუალო ბიუჯეტი';
+            document.getElementById('chatInput').focus();
+        }, 200);
+    }
+
+    async function sendChatMessage() {
+        const input = document.getElementById('chatInput');
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        appendMsg('user', text);
+
+        const loadId = 'load-' + Date.now();
+        const loadDiv = document.createElement('div');
+        loadDiv.className = 'msg loading';
+        loadDiv.id = loadId;
+        loadDiv.innerHTML = '<div class="msg-bubble"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+        document.getElementById('chatMessages').appendChild(loadDiv);
+        scrollChat();
+
+        try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: SYSTEM_PROMPT + '\n\nUser Message:\n' + text }] }] })
+            });
+            const data = await res.json();
+            document.getElementById(loadId)?.remove();
+            const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'ბოდიში, პასუხის გაცემა ვერ მოვახერხე.';
+            appendMsg('ai', reply);
+        } catch(e) {
+            document.getElementById(loadId)?.remove();
+            appendMsg('ai', '⚠️ კავშირის შეცდომა. სცადე ახლიდან.');
+        }
+    }
+
+    function appendMsg(role, text) {
+        const wrap = document.createElement('div');
+        wrap.className = 'msg ' + role;
+        wrap.innerHTML = `<div class="msg-bubble">${text.replace(/</g,'&lt;')}</div>`;
+        document.getElementById('chatMessages').appendChild(wrap);
+        scrollChat();
+    }
+    function scrollChat() {
+        const el = document.getElementById('chatMessages');
+        el.scrollTop = el.scrollHeight;
+    }
+
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
